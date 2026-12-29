@@ -1,0 +1,14 @@
+# Mistakes already made (do not repeat)
+
+**M-001 · Test helpers replaced methods of Playwright**
+Adding `emit` or `press` to the page object breaks Playwright from the inside. Names of helpers in `tests/ui/app.mjs` must not exist in `Page`.
+
+**M-002 · A payment on the 31st drifted to the 28th**
+Adding a month to 28 February gives 28 March. Each reminder keeps the day it belongs to (`day`), and `setDate` only changes it when a
+different day was chosen.
+
+## Inherited from the sibling apps (same stack)
+- Build with MSVC on CI so `WebView2Loader.dll` is linked statically.
+- FileDescription is only set by the rcedit step in CI; tauri-build ignores it.
+- The development environment cannot push tags, so CI creates them.
+- `[hidden]` needs `!important`, or any class with `display` wins.
