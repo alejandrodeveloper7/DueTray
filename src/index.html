@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DueTray</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div id="kinds" role="group" data-title="filter"></div>
+  <button id="undo" data-t="undo" data-title="undoTip"></button>
+  <button id="settings" data-t="settings"></button>
+  <button id="add" class="main" data-t="add" data-title="newTip"></button>
+</header>
+<main>
+  <div id="notice" role="alert" hidden></div>
+  <p id="cost" hidden></p>
+  <div id="list"></div>
+</main>
+
+<dialog id="editor" aria-labelledby="editorTitle"><h2 id="editorTitle"></h2><form id="form" novalidate>
+  <label class="wide"><span data-t="title"></span><input id="title" maxlength="200" autocomplete="off"></label>
+  <label><span data-t="kind"></span><select id="kind"></select></label>
+  <label><span id="dateLabel"></span><input id="date" type="date" max="2999-12-31"></label>
+  <label id="timeBox"><span data-t="time"></span><input id="time" type="time"></label>
+  <label id="everyBox"><span id="everyLabel"></span><span class="pair"><input id="every" type="number" min="1" max="999" step="1"><select id="unit" data-label="unit"></select></span></label>
+  <label id="amountBox"><span data-t="amount"></span><span class="pair"><input id="amount" type="number" min="0" step="0.01"><select id="cur" data-label="currency"></select></span></label>
+  <label id="warnBox"><span data-t="firstAlert"></span><select id="warn"></select></label>
+  <label id="autoBox" class="wide check"><input id="auto" type="checkbox"><span data-t="autoLabel"></span></label>
+  <label class="wide"><span data-t="note"></span><textarea id="note" rows="2"></textarea></label>
+  <div class="wide end"><button type="button" id="remove" class="danger" data-t="remove"></button><button type="button" data-close data-t="cancel"></button><button class="main" data-t="save"></button></div>
+</form></dialog>
+
+<dialog id="next" aria-labelledby="nextTitle"><h2 id="nextTitle"></h2><form id="nextForm" novalidate>
+  <label class="wide"><span data-t="nextOn"></span><input id="nextDate" type="date" max="2999-12-31"></label>
+  <div class="wide end"><button type="button" id="stop" class="danger" data-t="stop"></button><button type="button" data-close data-t="cancel"></button><button class="main" data-t="done"></button></div>
+</form></dialog>
+
+<dialog id="options" aria-labelledby="optionsTitle"><h2 id="optionsTitle" data-t="settings"></h2><div class="fields">
+  <label><span data-t="language"></span><select id="lang"><option value="en">English</option><option value="es">Español</option></select></label>
+  <label><span data-t="alertHour"></span><input id="hour" type="time"></label>
+  <p class="wide" data-t="alertHourHint"></p>
+  <label class="wide check"><input id="autostart" type="checkbox"><span data-t="autostart"></span></label>
+  <div class="wide row"><button id="test" data-t="testAlert"></button><button id="copy" data-t="saveCopy"></button><button id="paste" data-t="addCopy"></button></div>
+  <div class="wide end"><button class="main" data-close data-t="close"></button></div>
+</div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

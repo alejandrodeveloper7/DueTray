@@ -1,0 +1,59 @@
+# Catalog – what exists (check here before creating anything)
+
+Keep this in sync with the code, in the same commit.
+
+## Dependencies
+| Name | Version | Where | Why |
+|---|---|---|---|
+| tauri | 2 (`custom-protocol`, `tray-icon`) | Rust | Window, tray, commands, events |
+| tauri-build | 2 | Rust build | Codegen, Windows resources |
+| tauri-plugin-dialog | 2 | Rust + `T.dialog` | Open / save dialogs for copies |
+| tauri-winrt-notification | 0.7 | Rust | Windows alerts with buttons (D-004) |
+| windows-registry | 0.5 | Rust | Name of the alerts, startup entry (D-005) |
+| serde | 1 | Rust | Arguments of `notify` |
+| Figtree | 6.0.0 of `@fontsource-variable/figtree`, latin and latin-ext | `src/fonts/` | Typeface |
+| rcedit | v2.0.0 | CI only | FileDescription on the exe |
+
+## Rust commands (`src-tauri/src/main.rs`)
+| Command | Signature | Notes |
+|---|---|---|
+| `read_data`, `write_data`, `list_data`, `remove_data` | by name | Cannot leave the data folder (`in_data`). `write_data` = temp file + rename |
+| `read_copy`, `write_copy` | `(path)`, `(path, text)` | A file chosen in a dialog |
+| `notify` | `(id, title, body, buttons [{label, action}], stay)` | `stay` = on screen until answered |
+| `get_autostart`, `set_autostart` | `() → bool`, `(enabled)` | Starts with `--tray`, hidden |
+| `set_tray` | `(open, quit, tooltip)` | Texts in the language of the app |
+| `show_window`, `quit_app` | | |
+
+Events to JS: `tick` (15 s), `alert { id, action }`, `hidden` (window closed), `quit` (save, then call `quit_app`).
+Helpers: `write_safely`, `resolve_data_dir`, `single_instance`, `register_alerts`, `show_main`, `tray_menu`, `ask_to_quit`, `start_clock`.
+
+## Pure modules
+| Module | Exports |
+|---|---|
+| `src/model.js` | Constants `KINDS`, `UNITS`, `WARN`, `CURRENCIES`, `DEFAULTS`, `HAS`, `GROUPS`, `VERSION`. Days: `dayOf`, `stamp`, `toDate`, `gap`, `plus`. Reading: `due`, `nextDate`, `byDate`, `groupOf`, `isSoon`, `monthly`. Edits in place: `newReminder`, `tidy`, `setDate`, `complete`, `advance`. Files: `normalize`, `onlyNew`, `uid` |
+| `src/alerts.js` | `moments`, `pending`, `markTold`, `remindTomorrow`, `HOUR`, `MAX` |
+| `src/history.js` | `createHistory(limit) → {push, undo, redo, canUndo}` |
+| `src/store.js` | `createStore(files, options) → {load, save, flush}`, `serialize`, `deserialize`, `DATA`, `BACKUPS`, `KEEP` |
+| `src/format.js` | `dateText(day, today)`, `money(n, cur)`, `repeatText(r)`, `alertText(r, now) → {title, body}` |
+| `src/i18n.js` | `t(key, …)`, `setLang`, `getLang`, `systemLang`, `LANGS` |
+| `src/io.js` | `files`, `saveCopy`, `openCopy`, `on(event, fn)`, `native`, `IS_TAURI` |
+
+## UI
+| Module | Exports |
+|---|---|
+| `src/ui/dom.js` | `$`, `h(spec, props, …)`, `toast(msg, err)` |
+| `src/ui/list.js` | `drawList(app, shown)`, `drawCost(shown)` |
+| `src/ui/dialogs.js` | `setUpDialogs()`, `openEditor(r, {save, remove})`, `openNext(r, today, {done, stop})` |
+
+Patterns:
+- `change(edit, message)` in `app.js` for every edit; `finish(id, date)` to mark as done from anywhere.
+- `#notice` (`drawNotice`) for something that needs an answer; `toast` for the rest.
+- Fixed texts of `index.html`: `data-t="key"`, `data-title="key"` for tooltips, `data-label="key"` for `aria-label`.
+- Dialogs are `<dialog>`; a button with `data-close` closes its own.
+- Colors by meaning: `--late`, `--soon`, `--go`.
+
+## Scripts and tests
+- `scripts/dev-server.mjs` (`npm run dev`), `scripts/icon.mjs` (icons from `icon.svg`), `scripts/notices.mjs` (licenses for the zip), `scripts/smoke.ps1` (real exe on Windows).
+- `tests/*.test.mjs`: model, alerts, store, texts and history.
+- `tests/ui/app.mjs`: the app in Chromium with files in memory and its own clock: `at(moment)`, `alerts()`, `event(name, payload)`, `row(title)`, `act(title, button)`, `seen(name)`, `saved()`.
+  `sample.mjs` = invented reminders, `run.mjs` = scenarios, `images.mjs` = README images.
