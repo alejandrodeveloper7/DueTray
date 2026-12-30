@@ -45,7 +45,7 @@ and things last done. It stays in the tray and alerts with Windows notifications
 - Every text of the interface lives in `src/i18n.js`, in English and Spanish at the same time.
 - User text reaches the DOM only as text nodes (`h()` in `ui/dom.js`), never as HTML.
 - Rust (`src-tauri/src/main.rs`) only does what the webview cannot. Keep commands small and generic. Nothing outside the data folder
-  except the two registry values listed in `packaging/README.txt`.
+  except the name for alerts and the startup entry described in `packaging/README.txt`.
 - No new runtime dependency without a decision entry. The JS side has zero dependencies on purpose.
 - Dark theme only; colors come from the CSS variables in `src/styles.css`.
 - Bump the version in `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, the root package in `src-tauri/Cargo.lock` and

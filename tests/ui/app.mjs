@@ -60,6 +60,8 @@ export async function app(files = {}, { width = 1040, height = 820, scale = 1, l
     /** Alerts shown since the last call. */
     alerts: () => page.evaluate(() => window.__alerts.splice(0)),
     seen: (name) => page.evaluate((n) => window['__' + n], name),
+    tab: (name) => page.locator('#kinds button').filter({ hasText: name }),
+    tabs: () => page.locator('#kinds button').evaluateAll((all) => all.map((b) => b.firstChild.textContent)),
     row: (title) => page.locator('.item').filter({ has: page.locator('.what b').getByText(title, { exact: true }) }),
     act: (title, button) => page.locator('.item').filter({ has: page.locator('.what b').getByText(title, { exact: true }) }).getByRole('button', { name: button, exact: true }).click(),
     toast: () => page.locator('#toast').textContent(),

@@ -18,7 +18,8 @@ How it works
 - It only alerts while it is running: turn on "Start with Windows" in Settings.
 - Try an alert from Settings. If none appears, check that Windows is not in "Do not disturb".
 - What DueTray writes in Windows, for your user only: its name for the notifications
-  (HKCU\Software\Classes\AppUserModelId\alejandrodeveloper7.DueTray) and, if you turn it on, its startup entry.
+  (HKCU\Software\Classes\AppUserModelId\alejandrodeveloper7.DueTray) and, if you turn it on, its startup entry
+  (in HKCU\Software\Microsoft\Windows\CurrentVersion\Run or, where that is not allowed, a shortcut in the Startup folder).
   To remove the app, turn that option off, quit, and delete the folder.
 
 DueTray is under the MIT License (LICENSE.txt). What it is built with is listed in THIRD-PARTY-NOTICES.txt.

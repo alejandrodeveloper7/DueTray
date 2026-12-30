@@ -9,6 +9,7 @@ index.html ─ app.js ──┬─ model.js     reminders, dates, repeats, group
                       ├─ store.js     one file, backups, repair   ← files (io.js, or a fake in tests)
                       ├─ io.js        Tauri or browser: files, native commands, events
                       └─ ui/  list.js     groups, rows, costs, welcome
+                              tabs.js     tabs: open, rename, reorder
                               dialogs.js  editor, next date
                               dom.js      h, $, toast
 main.rs   files · Windows alerts · tray · startup · single instance · clock
@@ -32,3 +33,4 @@ The window only hides. "Quit" in the tray emits "quit"; `app.js` saves and calls
 `reminders.json` (data and settings), `backups/reminders-YYYY-MM-DD.json`, `reminders-damaged-*.json`, `icon.png` (for the alerts), `webview/`, `instance.lock`.
 
 Registry, current user only: `Software\Classes\AppUserModelId\alejandrodeveloper7.DueTray` (name and icon of the alerts) and, if chosen, the value `DueTray` in `Run`.
+Where `Run` cannot be written, `DueTray.lnk` in the Startup folder instead.

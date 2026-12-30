@@ -1,16 +1,16 @@
 # DueTray
 
-![The days go by on a calendar and every reminder counts down. When one is due, an alert appears next to the clock; clicking "Done" takes it off the list or moves it to next year](docs/images/hero.gif)
+![The days go by on a calendar and every reminder counts down. When one is due, an alert appears next to the clock; clicking "Done" moves it to next year](docs/images/hero.gif)
 
 **Reminders that live next to the clock.** DueTray is a portable Windows app for everything with a date: appointments, renewals, expiry dates, payments and that backup you keep putting off. It waits in the tray, shows how many days are left, and alerts you when it is time, with its window closed.
 
-![DueTray with a list of reminders in groups by date, the days left for each one, and what the payments cost per month and per year](docs/images/screenshot.png)
+![The Renewals tab of DueTray, in groups by date, with the days left for each one and what they cost per month and per year](docs/images/screenshot.png)
 
 **Download:** get the latest `DueTray-<version>-portable-win64.zip` from [Releases](../../releases), unzip the folder and run `DueTray.exe`. There is nothing to install.
 
 ## Highlights
 
-- **One list, sorted by what comes first.** What is overdue goes on top, and the passport of 2036 stays at the bottom without bothering anyone.
+- **Sorted by what comes first.** One tab per type of reminder. What is overdue goes on top, and the passport of 2036 stays at the bottom without bothering anyone.
 - **Alerts you can answer.** Windows notifications with "Done" and "Remind me tomorrow", without opening the app.
 - **It knows what happens next.** An errand disappears once done, a renewal moves to its next date, and a direct debit goes on by itself.
 - **When did I last do that?** Counts the days since a backup or an oil change, and alerts you if you set a limit.
@@ -26,7 +26,8 @@
   - Last time done, which counts the days since then.
 - **Repeats** every so many days, months or years. A payment on the 31st falls on the last day of shorter months and then returns to the 31st.
 - **Automatic charges:** mark a payment or renewal as automatic. It alerts you, and moves to the next date without marking it.
-- **Costs:** what your payments and renewals add up to per month and per year, in euros, dollars and pounds.
+- **Costs:** what your payments and your renewals add up to per month and per year, in euros, dollars and pounds.
+- **Your own tabs:** double-click one to rename it, and drag them into the order you like. A number shows how many reminders are for today or late.
 - **Alerts:**
   - From 1 to 90 days before, and again on the day, at the time you choose. Appointments with a time also alert one hour before.
   - Overdue reminders alert once a day until they are done.
