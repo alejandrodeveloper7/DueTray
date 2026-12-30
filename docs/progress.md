@@ -19,10 +19,9 @@ Still to be checked by hand on Windows: the buttons of an alert, file dialogs, q
 - English and Spanish.
 
 ## Next steps
-- **Google Calendar.** One way, from the PC to the phone: the app creates its own calendar in the account of the user and copies dates and
-  alerts, so the phone alerts even if the PC is off. Optional, with a choice of kinds. Narrowest scope: `calendar.app.created`. Needs an OAuth client
-  in Google Cloud; until Google verifies the app, a warning is shown and new users are limited to 100.
+- Nothing planned. Fix or polish what shows up in daily use.
 
 ## Ideas, not decided
 - Marking as done from the phone (reading the calendar back, or an own Android app).
 - A history of what was done and paid. Search.
+- Google Calendar, set aside in D-015.
