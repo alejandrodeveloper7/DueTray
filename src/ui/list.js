@@ -13,7 +13,7 @@ function count(r, today) {
 
 function row(app, r) {
   const { today } = app, group = groupOf(r, today), [big, small] = count(r, today);
-  const about = r.kind === 'last' ? [t('lastOn', dateText(r.date, today))] : [t(r.kind), dateText(r.date, today) + (r.time ? `, ${r.time}` : '')];
+  const about = r.kind === 'last' ? [t('lastOn', dateText(r.date, today))] : [dateText(r.date, today) + (r.time ? `, ${r.time}` : '')];
   const movable = r.kind === 'errand' && gap(r.date, today) <= 0;
   return h('li.item' + (group === 'late' ? '.late' : isSoon(r, today) ? '.soon' : ''), { data: { id: r.id } },
     h('div.count', h('b' + (typeof big === 'string' ? '.word' : ''), String(big)), h('small', small)),
@@ -27,7 +27,7 @@ function row(app, r) {
 
 export function drawList(app, shown) {
   if (!app.list.length) return [h('div.welcome', h('h1', t('welcome')), h('p', t('welcomeText')),
-    KINDS.map((k) => h('button', { onclick: () => app.create(k) }, h('b', t(k)), h('span', t(k + 'Hint')))))];
+    KINDS.map((k) => h('button', { onclick: () => app.create(k) }, h('b', app.nameOf(k)), h('span', t(k + 'Hint')))))];
   if (!shown.length) return [h('p.none', t('none'))];
   const sorted = [...shown].sort(byDate);
   return GROUPS.flatMap((g) => {
@@ -36,9 +36,9 @@ export function drawList(app, shown) {
   });
 }
 
-/** Texts of what the shown payments cost, or nothing. */
+/** What the shown payments cost, per month and per year, or nothing. */
 export function drawCost(shown) {
   const sum = [...monthly(shown)];
-  const total = (times) => sum.map(([cur, n]) => money(n * times, cur)).join(' + ');
-  return sum.length ? [h('b', total(1)), ` ${t('perMonth')} · `, h('b', total(12)), ` ${t('perYear')}`] : [];
+  const total = (times, label) => h('div', h('b', sum.map(([cur, n]) => money(n * times, cur)).join(' + ')), h('span', t(label)));
+  return sum.length ? [total(1, 'perMonth'), total(12, 'perYear')] : [];
 }

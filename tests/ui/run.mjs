@@ -27,15 +27,57 @@ const all = [
     assert.deepEqual(await p.seen('calls'), [['quit', undefined]]);
   }],
   ['groups, order and cost', file(), async (p) => {
-    assert.deepEqual(await p.locator('main h2').allTextContents(), ['Overdue', 'Next 7 days', 'Next 30 days', 'Less than a year', 'Later']);
-    assert.deepEqual(await titles(p), ['Pick up the parcel', 'Buy food for dinner', 'Gym', 'Dentist', 'Disk backup', 'Music streaming', 'Antivirus', 'Website domain', 'Driving licence', 'Registered trademark']);
-    assert.equal(await p.locator('#cost').textContent(), '50.98 € + 1.00 $ a month · 611.78 € + 12.00 $ a year');
-    assert.equal(await p.locator('.soon').count(), 2);
-    assert.equal(await p.row('Disk backup').locator('.count').textContent(), '104days since');
+    assert.deepEqual(await p.locator('main h2').allTextContents(), ['Overdue', 'Next 7 days', 'Next 30 days']);
+    assert.deepEqual(await titles(p), ['Pick up the parcel', 'Buy food for dinner', 'Dentist']);
+    assert.ok(!await p.locator('#cost').isVisible());
+    assert.deepEqual(await p.locator('#kinds i').allTextContents(), ['1'], 'late ones are counted on their tab');
     if (shots) await p.screenshot({ path: shots + '/list.png' });
-    await p.locator('#kinds').getByText('Payments').click();
+    await p.tab('Renewals').click();
+    assert.deepEqual(await titles(p), ['Antivirus', 'Website domain', 'Driving licence']);
+    assert.deepEqual(await p.locator('#cost div').allTextContents(), ['4.99 € + 1.00 $a month', '59.90 € + 12.00 $a year']);
+    assert.equal(await p.locator('.soon').count(), 2);
+    if (shots) await p.screenshot({ path: shots + '/renewals.png' });
+    await p.tab('Last time done').click();
+    assert.equal(await p.row('Disk backup').locator('.count').textContent(), '104days since');
+    await p.tab('Payments').click();
     assert.deepEqual(await titles(p), ['Gym', 'Music streaming']);
+    assert.equal((await p.saved()).settings.tab, 'payment');
     assert.match((await p.seen('tray')).tooltip, /1 overdue$/);
+  }],
+  ['tabs: rename and reorder', file(), async (p) => {
+    await p.tab('Payments').dblclick();
+    await p.locator('#kinds .edit').fill('Bills'); await p.keyboard.press('Enter');
+    assert.deepEqual(await p.tabs(), ['Appointments and errands', 'Renewals', 'Expiry dates', 'Bills', 'Last time done']);
+    assert.deepEqual(await titles(p), ['Gym', 'Music streaming']);
+    const drag = async (from, to, side) => {
+      const a = await p.tab(from).boundingBox(), b = await p.tab(to).boundingBox();
+      await p.mouse.move(a.x + a.width / 2, a.y + 10); await p.mouse.down();
+      await p.mouse.move(b.x + b.width * side, b.y + 12, { steps: 12 });
+    };
+    await drag('Bills', 'Appointments', 0.2);
+    if (shots) await p.screenshot({ path: shots + '/drag.png' });
+    await p.mouse.up();
+    assert.deepEqual(await p.tabs(), ['Bills', 'Appointments and errands', 'Renewals', 'Expiry dates', 'Last time done']);
+    await drag('Appointments', 'Last time', 0.8); await p.mouse.up();
+    assert.deepEqual(await p.tabs(), ['Bills', 'Renewals', 'Expiry dates', 'Last time done', 'Appointments and errands']);
+    assert.deepEqual(await titles(p), ['Gym', 'Music streaming'], 'dragging does not open the tab');
+    await p.tab('Renewals').click();
+    assert.equal((await titles(p)).length, 3);
+    await p.keyboard.press('Control+n');
+    assert.deepEqual(await p.locator('#kind option').allTextContents(), ['Appointments and errands', 'Renewals', 'Expiry dates', 'Bills', 'Last time done']);
+    await p.keyboard.press('Escape');
+    const { settings } = await p.saved();
+    assert.deepEqual([settings.tabs, settings.names], [['payment', 'renewal', 'expiry', 'last', 'errand'], { payment: 'Bills' }]);
+    await p.tab('Bills').dblclick();
+    await p.locator('#kinds .edit').fill('x'); await p.keyboard.press('Escape');
+    assert.equal((await p.tabs())[0], 'Bills');
+    await p.tab('Bills').dblclick();
+    await p.locator('#kinds .edit').fill(''); await p.keyboard.press('Enter');
+    assert.equal((await p.tabs())[0], 'Payments', 'an empty name brings the original back');
+  }],
+  ['tabs come back as they were left', file(undefined, { lang: 'en', askedStart: true, tab: 'last', tabs: ['last', 'nope', 'expiry'], names: { last: '<b>Mine</b>' } }), async (p) => {
+    assert.deepEqual(await p.tabs(), ['<b>Mine</b>', 'Expiry dates', 'Appointments and errands', 'Renewals', 'Payments']);
+    assert.deepEqual(await titles(p), ['Disk backup']);
   }],
   ['done, next date, undo and redo', file(), async (p) => {
     await p.act('Pick up the parcel', 'Done');
@@ -44,6 +86,7 @@ const all = [
     assert.equal(await p.row('Pick up the parcel').count(), 1);
     await p.keyboard.press('Control+y');
     assert.equal(await p.row('Pick up the parcel').count(), 0);
+    await p.tab('Renewals').click();
     await p.act('Antivirus', 'Done');
     assert.equal(await p.locator('#nextDate').inputValue(), '2028-07-25');
     if (shots) await p.screenshot({ path: shots + '/next.png' });
@@ -52,8 +95,10 @@ const all = [
     await p.act('Website domain', 'Done');
     await p.locator('#stop').click();
     assert.equal(await p.row('Website domain').count(), 0);
+    await p.tab('Last time done').click();
     await p.act('Disk backup', 'Done today');
     assert.equal(await p.row('Disk backup').locator('.count').textContent(), '0days since');
+    await p.tab('Payments').click();
     assert.equal(await p.row('Gym').getByText('Done').count(), 0, 'charged by itself');
   }],
   ['edit, move and delete', file(), async (p) => {
@@ -66,7 +111,7 @@ const all = [
     await p.selectOption('#kind', 'payment');
     await p.fill('#every', '2'); await p.fill('#amount', '40.5'); await p.fill('#title', 'Dentist plan');
     await p.locator('#editor .main').click();
-    assert.match(await p.row('Dentist plan').textContent(), /Payments · Friday, January 8 · every 2 months40.50 €/);
+    assert.match(await p.row('Dentist plan').textContent(), /Friday, January 8 · every 2 months40.50 €/, 'follows it to its tab');
     await p.act('Gym', 'Edit');
     await p.locator('#remove').click();
     assert.equal(await p.row('Gym').count(), 0);
@@ -94,12 +139,15 @@ const all = [
     const gym = (await p.alerts()).find((a) => a.title === 'Gym');
     assert.deepEqual([gym.body, gym.buttons, gym.stay], ['Tomorrow · 35.00 €', [], false]);
     await p.at('2027-01-03T00:01');
+    await p.tab('Payments').click();
     assert.match(await p.row('Gym').textContent(), /February 2/, 'moves on by itself');
   }],
   ['many alerts become one', file(), async (p) => {
     await p.at('2027-01-08T18:30');
     const got = await p.alerts();
     assert.deepEqual([got.length, got[0].title, got[0].buttons[0].action], [1, '4 reminders', 'open']);
+    await p.event('alert', { id: got[0].id, action: 'open' });
+    assert.equal(await p.locator('.flash').count(), 1);
     await p.at('2027-01-08T18:31');
     assert.deepEqual(await p.alerts(), []);
   }],
@@ -159,7 +207,7 @@ const all = [
   }],
   ['a damaged file opens the last backup', { 'reminders.json': '{"version":', 'backups/reminders-2026-01-01.json': file()['reminders.json'] }, async (p) => {
     assert.match(await p.toast(), /damaged/);
-    assert.equal(await p.locator('.item').count(), 10);
+    assert.equal(await p.locator('.item').count(), 3);
   }],
   ['a file that cannot be read is never replaced', { ...file(), __locked: '1' }, async (p) => {
     assert.match(await p.toast(), /Could not read the file: file in use/);

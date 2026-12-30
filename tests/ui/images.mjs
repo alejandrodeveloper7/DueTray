@@ -6,24 +6,30 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { app, close, root } from './app.mjs';
-import { file } from './sample.mjs';
+import { NOW, file, sample } from './sample.mjs';
 import { newReminder } from '../../src/model.js';
 
 const out = fileURLToPath(new URL('docs/images/', root));
 
-const shot = await app(file(), { width: 1040, height: 860, scale: 2 });
+const more = [
+  { title: 'Car insurance', date: '2026-12-28', amount: 312, note: 'Compare prices before renewing' },
+  { title: 'Online storage', date: '2027-01-03', amount: 2.99, every: 1, unit: 'm', auto: true },
+  { title: 'Home insurance', date: '2027-01-19', amount: 184.5 },
+  { title: 'Passport', date: '2036-11-04', every: 10, warn: 90 },
+].map((f) => newReminder('renewal', f, NOW));
+const shot = await app(file([...sample(), ...more], { lang: 'en', askedStart: true, tab: 'renewal' }), { width: 1040, height: 860, scale: 2 });
 await shot.screenshot({ path: out + 'screenshot.png' });
 
 // Animation: the days go by, the numbers count down, and two alerts are answered from the corner of the screen
 const START = new Date(2027, 0, 4, 9, 0);
 const list = [
-  ['payment', { title: 'Gym', date: '2027-01-06', amount: 35, warn: 0 }],
-  ['errand', { title: 'Dentist', date: '2027-01-08', time: '19:00', warn: 0 }],
+  ['renewal', { title: 'Online storage', date: '2027-01-06', amount: 2.99, every: 1, unit: 'm', warn: 0, auto: true }],
+  ['renewal', { title: 'Car insurance', date: '2027-01-08', amount: 312, warn: 0 }],
   ['renewal', { title: 'Website domain', date: '2027-01-11', amount: 12, warn: 0 }],
-  ['last', { title: 'Disk backup', date: '2026-10-03', every: 4, warn: 0 }],
+  ['renewal', { title: 'Driving licence', date: '2027-02-02', every: 10, warn: 0 }],
 ].map(([kind, f]) => ({ ...newReminder(kind, f, START), id: f.title }));
 const W = 1200, H = 420, FPS = 20;
-const page = await app(file(list), { width: W, height: H, now: '2027-01-04T09:00' });
+const page = await app(file(list, { lang: 'en', askedStart: true, tab: 'renewal' }), { width: W, height: H, now: '2027-01-04T09:00' });
 await page.addStyleTag({ content: `
   header, #toast, #cost, .actions { display: none !important }
   main { flex: none; width: 720px; height: 100%; overflow: hidden; padding: 0 0 0 28px } main h2 { margin: 18px 0 8px }

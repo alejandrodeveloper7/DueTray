@@ -24,3 +24,20 @@ export function toast(msg, err = false) {
   el.textContent = msg; el.classList.toggle('err', err); el.hidden = false;
   clearTimeout(timer); timer = setTimeout(() => { el.hidden = true; }, err ? 8000 : 3500);
 }
+
+/** Replace a text with an input. `done(text)` gets the new text, which can be empty, or null when nothing changed. */
+export function editInPlace(node, value, label, done) {
+  const input = h('input.edit', { value, 'aria-label': label });
+  let over = false;
+  const finish = (keep) => {
+    if (over) return;
+    over = true;
+    const v = input.value.trim();
+    done(keep && v !== value ? v : null);
+  };
+  input.onkeydown = (e) => { if (e.key === 'Enter') finish(true); else if (e.key === 'Escape') finish(false); };
+  input.onblur = () => finish(true);
+  node.replaceWith(input);
+  input.focus();
+  input.select();
+}

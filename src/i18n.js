@@ -4,8 +4,9 @@ export const LANGS = ['en', 'es'];
 const s = (n) => n === 1 ? '' : 's';
 const TEXTS = {
   en: {
-    add: 'New', undo: 'Undo', undoTip: 'Undo (Ctrl+Z). Redo with Ctrl+Y', settings: 'Settings', newTip: 'New reminder (Ctrl+N)', filter: 'Show',
-    all: 'All', errand: 'Appointments and errands', renewal: 'Renewals', expiry: 'Expiry dates', payment: 'Payments', last: 'Last time done',
+    add: 'New', undo: 'Undo', undoTip: 'Undo (Ctrl+Z). Redo with Ctrl+Y', settings: 'Settings', newTip: 'New reminder (Ctrl+N)', tabs: 'Tabs',
+    tabTip: 'Double-click to rename, drag to move', rename: 'Name of the tab', waiting: (n) => `${n} for today or late`,
+    errand: 'Appointments and errands', renewal: 'Renewals', expiry: 'Expiry dates', payment: 'Payments', last: 'Last time done',
     late: 'Overdue', week: 'Next 7 days', month: 'Next 30 days', year: 'Less than a year', more: 'Later',
     today: 'Today', days: (n) => `day${s(n)}`, daysLate: (n) => `day${s(n)} late`, daysSince: (n) => `day${s(n)} since`,
     lastOn: (d) => `Last time: ${d}`, auto: 'automatic', limit: (x) => `alerts after ${x}`,
@@ -45,8 +46,9 @@ const TEXTS = {
     openApp: 'Open DueTray', quitApp: 'Quit', trayTip: (late, now) => `DueTray${late ? ` · ${late} overdue` : ''}${now ? ` · ${now} today` : ''}`,
   },
   es: {
-    add: 'Nueva', undo: 'Deshacer', undoTip: 'Deshacer (Ctrl+Z). Rehacer con Ctrl+Y', settings: 'Ajustes', newTip: 'Nueva alarma (Ctrl+N)', filter: 'Mostrar',
-    all: 'Todo', errand: 'Citas y recados', renewal: 'Renovaciones', expiry: 'Caducidades', payment: 'Pagos', last: 'Última vez hecho',
+    add: 'Nueva', undo: 'Deshacer', undoTip: 'Deshacer (Ctrl+Z). Rehacer con Ctrl+Y', settings: 'Ajustes', newTip: 'Nueva alarma (Ctrl+N)', tabs: 'Pestañas',
+    tabTip: 'Doble clic para cambiar el nombre, arrastra para mover', rename: 'Nombre de la pestaña', waiting: (n) => `${n} para hoy o con retraso`,
+    errand: 'Citas y recados', renewal: 'Renovaciones', expiry: 'Caducidades', payment: 'Pagos', last: 'Última vez hecho',
     late: 'Atrasado', week: 'Próximos 7 días', month: 'Próximos 30 días', year: 'Menos de un año', more: 'Más adelante',
     today: 'Hoy', days: (n) => `día${s(n)}`, daysLate: (n) => `día${s(n)} de retraso`, daysSince: (n) => `día${s(n)} desde`,
     lastOn: (d) => `Última vez: ${d}`, auto: 'automático', limit: (x) => `avisa a los ${x}`,

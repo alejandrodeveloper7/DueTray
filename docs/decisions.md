@@ -40,3 +40,11 @@ They would alert. The welcome explains the five kinds, and each one opens the ed
 
 **D-012 · CI opens the real exe**
 The interface tests use a fake backend. `scripts/smoke.ps1` checks on Windows what they cannot: that the app starts, alerts, saves and refuses a second copy.
+
+**D-013 · Startup shortcut when the registry refuses**
+Security software or a policy can deny writing in the `Run` key. The Startup folder is the other documented place, visible and easy to remove
+for the user. The registry goes first because it leaves no file behind. If both are refused, both reasons are shown.
+
+**D-014 · One tab per kind, without "All"**
+The kinds are looked at separately. What the general view gave is kept in the number on each tab: reminders for today or late.
+Names and order are settings, not data: they are not undone, and a copy added from another PC does not change them.

@@ -34,5 +34,27 @@ try {
   $second = Start-Process "$dir/DueTray.exe" -PassThru
   if (-not $second.WaitForExit(10000)) { $second.Kill(); throw 'A second copy stayed open' }
   if ($app.HasExited) { throw 'The second launch closed the first' }
+  Stop-Process -Id $app.Id -Force
+
+  # Start with Windows, on a computer that allows the startup list of the registry and on one that does not
+  $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+  $link = Join-Path ([Environment]::GetFolderPath('Startup')) 'DueTray.lnk'
+  function Startup($value) { (Start-Process "$dir/DueTray.exe" "--startup $value" -Wait -PassThru).ExitCode }
+  function InRegistry { $null -ne (Get-ItemProperty $run -ErrorAction SilentlyContinue).DueTray }
+  if ((Startup on) -or -not (InRegistry) -or (Test-Path $link)) { throw 'Startup entry not written' }
+  if ((Startup off) -or (InRegistry)) { throw 'Startup entry not removed' }
+  # The key stays open with the right to change its permissions: denied to itself, Set-Acl could not undo this
+  $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($run.Replace('HKCU:\', ''), [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree,
+    [System.Security.AccessControl.RegistryRights]'ReadPermissions, ChangePermissions')
+  $acl = $key.GetAccessControl('Access')
+  $deny = New-Object System.Security.AccessControl.RegistryAccessRule ([Security.Principal.WindowsIdentity]::GetCurrent().User, 'SetValue', 'Deny')
+  $acl.AddAccessRule($deny); $key.SetAccessControl($acl)
+  try {
+    if ((Startup on) -or (InRegistry) -or -not (Test-Path $link)) { throw 'Startup shortcut not written' }
+    $made = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
+    if ((Split-Path $made.TargetPath -Leaf) -ne 'DueTray.exe' -or $made.Arguments -ne '--tray') { throw "Wrong shortcut: $($made.TargetPath) $($made.Arguments)" }
+    if ((Startup off) -or (Test-Path $link)) { throw 'Startup shortcut not removed' }
+  } finally { [void]$acl.RemoveAccessRule($deny); $key.SetAccessControl($acl); $key.Close() }
+  Write-Host 'Start with Windows works, also without access to the registry list.'
   Write-Host 'DueTray opened, alerted, saved, and refused a second copy.'
 } finally { if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force } }

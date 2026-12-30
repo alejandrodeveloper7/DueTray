@@ -22,11 +22,11 @@ function useDefaults() {
   $('every').value = d.every || ''; $('unit').value = d.unit; $('warn').value = d.warn; $('auto').checked = d.auto;
 }
 
-/** Open the editor. `r` is a reminder, or { kind, date } for a new one. actions = { save(fields), remove() }. */
-export function openEditor(r, actions) {
+/** Open the editor. `r` is a reminder, or { kind, date } for a new one; `nameOf(kind)` names the tabs. actions = { save(fields), remove() }. */
+export function openEditor(r, nameOf, actions) {
   editing = r; act = actions;
   $('editorTitle').textContent = t(r.id ? 'editTitle' : 'newTitle');
-  options('kind', KINDS, t); options('unit', UNITS, t); options('cur', CURRENCIES, String);
+  options('kind', KINDS, nameOf); options('unit', UNITS, t); options('cur', CURRENCIES, String);
   options('warn', WARN, (n) => n ? t('before', n) : t('sameDay'));
   $('kind').value = r.kind; $('title').value = r.title ?? ''; $('date').value = r.date; $('time').value = r.time ?? '';
   $('amount').value = r.amount || ''; $('cur').value = r.cur ?? CURRENCIES[0]; $('note').value = r.note ?? '';

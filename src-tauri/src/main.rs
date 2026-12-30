@@ -12,12 +12,17 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent, Wry};
 use tauri_winrt_notification::{Scenario, Toast};
+use windows::core::{Interface, HSTRING};
+use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, IPersistFile, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED};
+use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
 use windows_registry::CURRENT_USER;
 
 const APP: &str = "DueTray";
 /// Name of the app for Windows notifications, and its startup entry.
 const APP_ID: &str = "alejandrodeveloper7.DueTray";
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+/// Argument to start in the tray, without the window.
+const HIDDEN: &str = "--tray";
 static DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
 static QUITTING: AtomicBool = AtomicBool::new(false);
 static INSTANCE_LOCK: OnceLock<File> = OnceLock::new();
@@ -142,19 +147,61 @@ fn notify(app: AppHandle, id: String, title: String, body: String, buttons: Vec<
 
 // ---------------- startup, tray, window ----------------
 
-#[tauri::command]
-fn get_autostart() -> bool { CURRENT_USER.open(RUN_KEY).and_then(|k| k.get_string(APP)).is_ok() }
+fn exe_path() -> Result<PathBuf, String> { std::env::current_exe().map_err(|e| e.to_string()) }
 
-/// Start with Windows, hidden in the tray (current user only).
+/// Command in the startup list of the registry, if there is one.
+fn run_entry() -> Option<String> { CURRENT_USER.open(RUN_KEY).and_then(|k| k.get_string(APP)).ok() }
+
+/// Shortcut in the Startup folder of the user, the other place Windows starts apps from.
+fn startup_link() -> Result<PathBuf, String> {
+    let roaming = std::env::var("APPDATA").map_err(|e| e.to_string())?;
+    Ok(Path::new(&roaming).join(r"Microsoft\Windows\Start Menu\Programs\Startup").join(format!("{APP}.lnk")))
+}
+fn write_link(link: &Path, exe: &Path) -> Result<(), String> {
+    let folder = exe.parent().unwrap_or(exe);
+    if let Some(d) = link.parent() { std::fs::create_dir_all(d).map_err(|e| err(d, e))?; }
+    let make = || unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); // already done in the main thread: harmless
+        let shell: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
+        shell.SetPath(&HSTRING::from(exe))?;
+        shell.SetArguments(&HSTRING::from(HIDDEN))?;
+        shell.SetWorkingDirectory(&HSTRING::from(folder))?;
+        shell.cast::<IPersistFile>()?.Save(&HSTRING::from(link), true)
+    };
+    make().map_err(|e: windows::core::Error| e.to_string())
+}
+
+fn set_run_entry(command: &str) -> Result<(), String> {
+    CURRENT_USER.create(RUN_KEY).and_then(|k| k.set_string(APP, command)).map_err(|e| e.to_string())
+}
+fn run_command() -> Result<String, String> { Ok(format!("\"{}\" {HIDDEN}", exe_path()?.display())) }
+
+#[tauri::command]
+fn get_autostart() -> bool { run_entry().is_some() || startup_link().is_ok_and(|l| l.exists()) }
+
+/// Start with Windows, hidden in the tray (current user only). Some computers do not let apps write in the startup list
+/// of the registry; there, a shortcut in the Startup folder does the same.
 #[tauri::command]
 fn set_autostart(enabled: bool) -> Result<(), String> {
-    let key = CURRENT_USER.create(RUN_KEY).map_err(|e| e.to_string())?;
+    let link = startup_link()?;
     if enabled {
-        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        key.set_string(APP, format!("\"{}\" --tray", exe.display())).map_err(|e| e.to_string())
-    } else if get_autostart() {
-        key.remove_value(APP).map_err(|e| e.to_string())
-    } else { Ok(()) }
+        let Err(first) = set_run_entry(&run_command()?) else { return Ok(()) };
+        return write_link(&link, &exe_path()?).map_err(|second| format!("{first} / {second}"));
+    }
+    if link.exists() { std::fs::remove_file(&link).map_err(|e| err(&link, e))?; }
+    if run_entry().is_some() {
+        CURRENT_USER.create(RUN_KEY).and_then(|k| k.remove_value(APP)).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+/// A portable folder can move: point the startup entry to where the app is now.
+fn refresh_autostart() -> Result<(), String> {
+    if let Some(command) = run_entry() {
+        let now = run_command()?;
+        return if command == now { Ok(()) } else { set_run_entry(&now) };
+    }
+    let link = startup_link()?;
+    if link.exists() { write_link(&link, &exe_path()?) } else { Ok(()) }
 }
 
 #[tauri::command]
@@ -224,12 +271,17 @@ fn start_clock(app: AppHandle, dir: PathBuf) {
 }
 
 fn main() {
+    // DueTray.exe --startup on|off: change the start with Windows and quit
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if let [flag, value] = args.as_slice() {
+        if flag == "--startup" { std::process::exit(set_autostart(value == "on").is_err() as i32); }
+    }
     let dir = resolve_data_dir();
     if !single_instance(&dir) { return; }
     let _ = std::fs::remove_file(dir.join("show.request"));
     let _ = DATA_DIR.set(dir.clone());
-    let hidden = std::env::args().any(|a| a == "--tray");
-    if get_autostart() { let _ = set_autostart(true); } // the folder may have moved
+    let hidden = args.iter().any(|a| a == HIDDEN);
+    let _ = refresh_autostart();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![

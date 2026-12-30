@@ -9,10 +9,11 @@ import { createStore, deserialize, serialize } from './store.js';
 import { openEditor, openNext, setUpDialogs } from './ui/dialogs.js';
 import { $, h, toast } from './ui/dom.js';
 import { drawCost, drawList } from './ui/list.js';
+import { drawTabs, tabOrder } from './ui/tabs.js';
 
 let S = [];                                 // reminders
-let settings = { lang: null, hour: HOUR, askedStart: false, trayHint: false, alertProblem: '' };
-let shown = 'all', autostart = false, unread = null, drawnDay = '';
+let settings = { lang: null, hour: HOUR, askedStart: false, trayHint: false, alertProblem: '', tab: null, tabs: null, names: {} }; // tab = the open one; names = those the person chose
+let autostart = false, unread = null, drawnDay = '';
 const history = createHistory();
 const problem = (e) => e?.message ?? String(e);
 const store = createStore(files, { onError: (e) => toast(t('saveFailed', problem(e)), true) });
@@ -23,14 +24,29 @@ const find = (id) => S.find((r) => r.id === id);
 const app = {
   get list() { return S; },
   get today() { return model.dayOf(new Date()); },
-  create: (kind) => openEditor({ kind: kind ?? (shown === 'all' ? 'errand' : shown), date: app.today }, { save: (f) => change(() => { S.push(model.newReminder(f.kind, f, new Date())); }, t('saved')) }),
+  get tabs() { return tabOrder(settings.tabs); },
+  get tab() { return model.KINDS.includes(settings.tab) ? settings.tab : app.tabs[0]; },
+  nameOf: (kind) => settings.names[kind] || t(kind),
+  openTab(kind) { settings.tab = kind; save(); render(); },
+  orderTabs(kinds) { settings.tabs = kinds; save(); render(); },
+  /** null = left as it was. An empty name brings the original back. */
+  renameTab(kind, name) {
+    if (name === '' || name === t(kind)) delete settings.names[kind]; else if (name) settings.names[kind] = name.slice(0, 60);
+    document.querySelector('#kinds .edit')?.remove();
+    save();
+    render();
+  },
+  create: (kind = app.tab) => openEditor({ kind, date: app.today }, app.nameOf, {
+    save: (f) => change(() => { S.push(model.newReminder(f.kind, f, new Date())); settings.tab = f.kind; }, t('saved')),
+  }),
   edit(id) {
-    openEditor(find(id), {
+    openEditor(find(id), app.nameOf, {
       save: (f) => withItem(id, (r) => change(() => {
         const { date, ...rest } = f, moved = date !== r.date || rest.time !== r.time || rest.every !== r.every || rest.unit !== r.unit || rest.warn !== r.warn || rest.kind !== r.kind;
         Object.assign(r, rest);
         if (moved) model.setDate(r, date, new Date());
         model.tidy(r);
+        settings.tab = r.kind;
       }, t('saved'))),
       remove: () => withItem(id, (r) => change(() => drop(id), t('removed', r.title))),
     });
@@ -74,13 +90,13 @@ function step(kind) {
 
 // Drawing
 function render() {
-  const { today } = app, list = S.filter((r) => shown === 'all' || r.kind === shown);
+  const { today } = app, list = S.filter((r) => r.kind === app.tab);
   drawnDay = today;
   document.documentElement.lang = getLang();
   for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
   for (const n of document.querySelectorAll('[data-title]')) { n.title = t(n.dataset.title); if (!n.dataset.t) n.setAttribute('aria-label', n.title); }
   for (const n of document.querySelectorAll('[data-label]')) n.setAttribute('aria-label', t(n.dataset.label));
-  $('kinds').replaceChildren(...['all', ...model.KINDS].map((k) => h('button', { 'aria-pressed': String(k === shown), onclick: () => { shown = k; render(); } }, t(k))));
+  if (!document.querySelector('#kinds .edit, #kinds .dragging')) drawTabs(app); // an alert can redraw in the middle
   $('kinds').style.visibility = S.length ? '' : 'hidden';
   $('undo').disabled = !history.canUndo;
   const cost = drawCost(list);
@@ -103,8 +119,7 @@ function drawNotice() {
 }
 /** Bring a reminder into view. */
 function reveal(id) {
-  shown = 'all';
-  render();
+  app.openTab(find(id).kind);
   const row = document.querySelector(`[data-id="${CSS.escape(id)}"]`);
   row?.scrollIntoView({ block: 'center' });
   row?.classList.add('flash');
@@ -124,7 +139,7 @@ async function send(id, { title, body }, buttons, stay) {
 async function tick() {
   const now = new Date(), ring = pending(S, now, settings.hour).sort(model.byDate);
   const alerts = ring.length > MAX
-    ? [['', { title: t('alertMany', ring.length), body: ring.map((r) => r.title).join(', ') }, [button('open', t('openApp'))], true]]
+    ? [[ring[0].id, { title: t('alertMany', ring.length), body: ring.map((r) => r.title).join(', ') }, [button('open', t('openApp'))], true]]
     : ring.map((r) => [r.id, alertText(r, now), r.auto ? [] : [button('done', t(r.kind === 'last' ? 'doneToday' : 'done')), button('later', t('remindTomorrow'))], !r.auto]);
   for (const r of ring) markTold(r, now);
   const moved = model.advance(S, now);
@@ -178,6 +193,7 @@ window.addEventListener('contextmenu', (e) => { if (!e.target.closest('input, te
 let loaded = { list: null, settings: {}, problem: null };
 try { loaded = await store.load(); } catch (e) { unread = e; }
 settings = { ...settings, ...loaded.settings };
+if (!settings.names || typeof settings.names !== 'object') settings.names = {};
 if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(settings.hour)) settings.hour = HOUR;
 setLang(settings.lang ?? systemLang(navigator.language));
 S = loaded.list ?? [];
