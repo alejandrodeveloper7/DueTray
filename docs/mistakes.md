@@ -11,6 +11,10 @@ different day was chosen.
 Writing in `Run` was taken for granted for the current user, and some computers deny it. There is a second way (D-013), and
 `scripts/smoke.ps1` tests it by denying the permission.
 
+**M-004 · A test that denied a permission could not give it back**
+`Set-Acl` opens the registry key for writing, which the denied rule also blocks, and its error hid the real result. `smoke.ps1` keeps
+the key open with only the right to change permissions.
+
 ## Inherited from the sibling apps (same stack)
 - Build with MSVC on CI so `WebView2Loader.dll` is linked statically.
 - FileDescription is only set by the rcedit step in CI; tauri-build ignores it.
