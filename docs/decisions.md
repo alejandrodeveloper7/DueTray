@@ -48,3 +48,8 @@ for the user. The registry goes first because it leaves no file behind. If both 
 **D-014 · One tab per kind, without "All"**
 The kinds are looked at separately. What the general view gave is kept in the number on each tab: reminders for today or late.
 Names and order are settings, not data: they are not undone, and a copy added from another PC does not change them.
+
+**D-015 · No connection with the phone for now**
+The app is for a computer used every day, where its own alerts are enough, and staying offline keeps it simple. If it is ever needed, the studied way is
+one-way copying to a calendar of its own in Google Calendar: the phone alerts even with the PC off, and no server is needed. Scope
+`calendar.app.created`. It needs an OAuth client in Google Cloud; until Google verifies the app, a warning is shown and new users are limited to 100.
