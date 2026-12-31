@@ -7,6 +7,9 @@ Your reminders are saved by themselves in "DueTray_data", next to the exe (when 
 for each of the last 14 days of use. To update, quit DueTray from its tray icon, replace DueTray.exe and keep that folder.
 To move a copy to another PC: Settings > Save a copy, and there, Settings > Add from a copy.
 
+Connections: once a day at most, DueTray asks GitHub whether there is a new version. It sends nothing about you or
+your reminders, and you can turn it off in Settings. There are no other connections.
+
 First launch: Windows SmartScreen may say "Windows protected your PC" because the exe isn't digitally signed.
 Click "More info" > "Run anyway".
 
@@ -22,4 +25,4 @@ How it works
   (in HKCU\Software\Microsoft\Windows\CurrentVersion\Run or, where that is not allowed, a shortcut in the Startup folder).
   To remove the app, turn that option off, quit, and delete the folder.
 
-DueTray is under the MIT License (LICENSE.txt). What it is built with is listed in THIRD-PARTY-NOTICES.txt.
+License: free to use, also at work. Selling DueTray is not allowed. See LICENSE.txt and THIRD-PARTY-NOTICES.txt.

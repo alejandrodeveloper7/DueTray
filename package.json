@@ -1,7 +1,7 @@
 {
   "name": "duetray",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "Dev scripts only. The app has no npm dependencies.",
   "scripts": {

@@ -18,6 +18,7 @@ use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
 use windows_registry::CURRENT_USER;
 
 const APP: &str = "DueTray";
+const REPO: &str = "https://github.com/alejandrodeveloper7/DueTray";
 /// Name of the app for Windows notifications, and its startup entry.
 const APP_ID: &str = "alejandrodeveloper7.DueTray";
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -94,6 +95,26 @@ fn read_copy(path: String) -> Result<String, String> {
 }
 #[tauri::command(async)]
 fn write_copy(path: String, text: String) -> Result<(), String> { write_safely(Path::new(&path), &text) }
+
+/// Open a page of the repository of this app in the browser. Nothing else can be opened.
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    let page = url.strip_prefix(REPO).ok_or("address not allowed")?;
+    if !page.starts_with('/') || !page.bytes().all(|c| c.is_ascii_alphanumeric() || b"/-_.".contains(&c)) || page.contains("..") { return Err("address not allowed".into()); }
+    open_in_browser(&url)
+}
+
+fn open_in_browser(url: &str) -> Result<(), String> {
+    #[link(name = "shell32")]
+    extern "system" {
+        fn ShellExecuteW(hwnd: *mut std::ffi::c_void, verb: *const u16, file: *const u16, args: *const u16, dir: *const u16, show: i32) -> isize;
+    }
+    let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (verb, file) = (wide("open"), wide(url));
+    // SAFETY: both strings end in 0 and live until the call returns; the other pointers may be null.
+    let r = unsafe { ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), file.as_ptr(), std::ptr::null(), std::ptr::null(), 1) };
+    if r > 32 { Ok(()) } else { Err(format!("ShellExecute: {r}")) }
+}
 
 /// "DueTray_data" next to the exe when writable (portable), else %APPDATA%.
 fn resolve_data_dir() -> PathBuf {
@@ -286,7 +307,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             read_data, write_data, list_data, remove_data, read_copy, write_copy,
-            notify, get_autostart, set_autostart, show_window, set_tray, quit_app
+            notify, get_autostart, set_autostart, show_window, set_tray, quit_app, open_url
         ])
         .setup(move |app| {
             let mut tray = TrayIconBuilder::with_id("main")

@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DueTray</title>
+<link rel="stylesheet" href="common/common.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header>
-  <div id="kinds" role="group" data-title="tabs"></div>
-  <button id="undo" data-t="undo" data-title="undoTip"></button>
-  <button id="settings" data-t="settings"></button>
-  <button id="add" class="main" data-t="add" data-title="newTip"></button>
+  <div id="kinds" role="group" data-t-title="tabs" data-t-aria-label="tabs"></div>
+  <button id="undo" data-t="undo" data-t-title="undoTip"></button>
+  <button id="update" hidden></button>
+  <button id="settings" data-t="base.settings"></button>
+  <button id="add" class="main" data-t="add" data-t-title="newTip"></button>
 </header>
 <main>
   <div id="notice" role="alert" hidden></div>
@@ -24,8 +26,8 @@
   <label><span data-t="kind"></span><select id="kind"></select></label>
   <label><span id="dateLabel"></span><input id="date" type="date" max="2999-12-31"></label>
   <label id="timeBox"><span data-t="time"></span><input id="time" type="time"></label>
-  <label id="everyBox"><span id="everyLabel"></span><span class="pair"><input id="every" type="number" min="1" max="999" step="1"><select id="unit" data-label="unit"></select></span></label>
-  <label id="amountBox"><span data-t="amount"></span><span class="pair"><input id="amount" type="number" min="0" step="0.01"><select id="cur" data-label="currency"></select></span></label>
+  <label id="everyBox"><span id="everyLabel"></span><span class="pair"><input id="every" type="number" min="1" max="999" step="1"><select id="unit" data-t-aria-label="unit"></select></span></label>
+  <label id="amountBox"><span data-t="amount"></span><span class="pair"><input id="amount" type="number" min="0" step="0.01"><select id="cur" data-t-aria-label="currency"></select></span></label>
   <label id="warnBox"><span data-t="firstAlert"></span><select id="warn"></select></label>
   <label id="autoBox" class="wide check"><input id="auto" type="checkbox"><span data-t="autoLabel"></span></label>
   <label class="wide"><span data-t="note"></span><textarea id="note" rows="2"></textarea></label>
@@ -37,12 +39,12 @@
   <div class="wide end"><button type="button" id="stop" class="danger" data-t="stop"></button><button type="button" data-close data-t="cancel"></button><button class="main" data-t="done"></button></div>
 </form></dialog>
 
-<dialog id="options" aria-labelledby="optionsTitle"><h2 id="optionsTitle" data-t="settings"></h2><div class="fields">
-  <label><span data-t="language"></span><select id="lang"><option value="en">English</option><option value="es">Español</option></select></label>
+<dialog id="options" aria-labelledby="optionsTitle"><h2 id="optionsTitle" data-t="base.settings"></h2><div class="fields">
   <label><span data-t="alertHour"></span><input id="hour" type="time"></label>
   <p class="wide" data-t="alertHourHint"></p>
   <label class="wide check"><input id="autostart" type="checkbox"><span data-t="autostart"></span></label>
   <div class="wide row"><button id="test" data-t="testAlert"></button><button id="copy" data-t="saveCopy"></button><button id="paste" data-t="addCopy"></button></div>
+  <div class="wide" id="common"></div>
   <div class="wide end"><button class="main" data-close data-t="close"></button></div>
 </div></dialog>
 <div id="toast" role="status" hidden></div>

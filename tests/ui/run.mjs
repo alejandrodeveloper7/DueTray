@@ -173,7 +173,7 @@ const all = [
     await p.locator('#autostart').check();
     await p.locator('#test').click();
     assert.equal((await p.alerts()).length, 1);
-    await p.selectOption('#lang', 'es');
+    await p.selectOption('.base select', 'es');
     if (shots) await p.screenshot({ path: shots + '/settings-es.png' });
     await p.locator('#options .main').click();
     assert.equal(await p.locator('h2.late').textContent(), 'Atrasado');
@@ -184,7 +184,48 @@ const all = [
     await p.at('2026-12-30T20:30');
     assert.equal((await p.alerts()).length, 2);
     const { settings } = await p.saved();
-    assert.deepEqual([settings.lang, settings.hour], ['es', '20:30']);
+    assert.deepEqual([settings.lang, settings.hour], [undefined, '20:30']);
+  }],
+  ['the language that an old data file kept is still used, until another is chosen', file(undefined, { lang: 'es', askedStart: true }), async (p) => {
+    assert.equal(await p.locator('#add').textContent(), 'Nueva');
+    await p.locator('#settings').click();
+    await p.selectOption('.base select', 'en');
+    await p.reload();
+    await p.locator('body[data-ready]').waitFor();
+    assert.equal(await p.locator('#add').textContent(), 'New');
+  }],
+  ['settings: colors, without touching those with a meaning', file(), async (p) => {
+    const css = (sel, prop = 'backgroundColor') => p.locator(sel).first().evaluate((e, k) => getComputedStyle(e)[k], prop);
+    const ground = await css('body'), late = await css('h2.late', 'color');
+    await p.locator('#settings').click();
+    await p.locator('[data-kind=back] [title=plum]').click();
+    await p.locator('[data-kind=accent] [title=amber]').click();
+    if (shots) await p.screenshot({ path: shots + '/settings.png' });
+    await p.locator('#options .main').click();
+    assert.notEqual(await css('body'), ground);
+    assert.deepEqual([await css('#add'), await css('h2.late', 'color')], ['rgb(241, 189, 78)', late]);
+    if (shots) await p.screenshot({ path: shots + '/colors.png' });
+    await p.reload();
+    await p.locator('body[data-ready]').waitFor();
+    assert.equal(await css('#add'), 'rgb(241, 189, 78)', 'it is remembered');
+  }],
+  ['a new version: asked once a day while the app is open; open its page, or skip it', { ...file(), __latest: 'v9.1.0' }, async (p) => {
+    const update = p.locator('#update');
+    await update.waitFor();
+    assert.equal(await update.textContent(), 'New version 9.1.0');
+    await p.at('2026-12-29T20:00');
+    const asked = await p.seen('asked');
+    assert.deepEqual([...new Set(asked)], ['https://api.github.com/repos/alejandrodeveloper7/DueTray/releases/latest']);
+    await p.at('2026-12-30T12:01');
+    assert.equal((await p.seen('asked')).length, asked.length + 1);
+    await update.click();
+    if (shots) await p.screenshot({ path: shots + '/update.png' });
+    assert.match(await p.locator('.base-dialog li').first().textContent(), /^Quit DueTray/, 'closing the window would leave it running');
+    await p.locator('.base-main').click();
+    assert.equal(await p.seen('opened'), 'https://github.com/alejandrodeveloper7/DueTray/releases/latest');
+    await update.click();
+    await p.getByRole('button', { name: 'Skip this version' }).click();
+    assert.ok(await update.isHidden());
   }],
   ['closing explains the tray only once', file(), async (p) => {
     await p.event('hidden'); await p.event('hidden');

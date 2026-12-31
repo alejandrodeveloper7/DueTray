@@ -14,7 +14,7 @@
 - **Alerts you can answer.** Windows notifications with "Done" and "Remind me tomorrow", without opening the app.
 - **It knows what happens next.** An errand disappears once done, a renewal moves to its next date, and a direct debit goes on by itself.
 - **When did I last do that?** Counts the days since a backup or an oil change, and alerts you if you set a limit.
-- **Yours and offline.** No account and no install. Everything is saved in a folder next to the app, with daily backups.
+- **Yours and private.** No account and no install. Everything is saved in a folder next to the app, with daily backups, and your reminders never leave your PC.
 
 ## All features
 
@@ -36,7 +36,8 @@
 - **Notes** on any reminder, also shown in its alert.
 - **Safe:** saves by itself, undo and redo, a backup for each of the last 14 days of use, and copies to move your reminders to another PC.
 - **Shortcuts:** `Ctrl+N` new reminder, `Ctrl+Z` undo, `Ctrl+Y` redo.
-- **Interface:** English and Spanish, dark theme.
+- **Interface:** English and Spanish, dark, with the background and accent colors you choose. Colors with a meaning, such as overdue, stay the same.
+- **Private:** the only connection asks GitHub, once a day at most, whether there is a new version. It sends nothing about you, and you can turn it off.
 
 Requirements: Windows 11 with Microsoft Edge WebView2, which is already included. The .exe is not signed, so SmartScreen may warn the first time. Choose "More info" and then "Run anyway".
 
@@ -55,4 +56,6 @@ DueTray is built with Tauri 2 (Rust) and plain JavaScript modules, with no JS de
 
 ## License
 
-[MIT](LICENSE). The typeface is [Figtree](https://github.com/erikdkennedy/figtree), under the [SIL Open Font License](src/fonts/OFL.txt).
+DueTray is source available under the [MIT License with the Commons Clause](LICENSE). You can use it for free, also at work, read the code and change it. You cannot sell DueTray, or a product or service whose value comes mostly from it.
+
+The libraries inside the app keep their own licenses, listed in `THIRD-PARTY-NOTICES.txt` in the download. The typeface is [Figtree](https://github.com/erikdkennedy/figtree), under the [SIL Open Font License](src/fonts/OFL.txt).
