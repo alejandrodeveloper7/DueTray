@@ -3,7 +3,9 @@ import * as model from './model.js';
 import { HOUR, MAX, markTold, pending, remindTomorrow } from './alerts.js';
 import { alertText, dateText } from './format.js';
 import { createHistory } from './history.js';
-import { getLang, setLang, systemLang, t } from './i18n.js';
+import { t } from './i18n.js';
+import { startBase } from './setup.js';
+import { wireBase } from './common/dialog.js';
 import { files, native, on, openCopy, saveCopy } from './io.js';
 import { createStore, deserialize, serialize } from './store.js';
 import { openEditor, openNext, setUpDialogs } from './ui/dialogs.js';
@@ -12,7 +14,7 @@ import { drawCost, drawList } from './ui/list.js';
 import { drawTabs, tabOrder } from './ui/tabs.js';
 
 let S = [];                                 // reminders
-let settings = { lang: null, hour: HOUR, askedStart: false, trayHint: false, alertProblem: '', tab: null, tabs: null, names: {} }; // tab = the open one; names = those the person chose
+let settings = { hour: HOUR, askedStart: false, trayHint: false, alertProblem: '', tab: null, tabs: null, names: {} }; // tab = the open one; names = those the person chose
 let autostart = false, unread = null, drawnDay = '';
 const history = createHistory();
 const problem = (e) => e?.message ?? String(e);
@@ -92,10 +94,6 @@ function step(kind) {
 function render() {
   const { today } = app, list = S.filter((r) => r.kind === app.tab);
   drawnDay = today;
-  document.documentElement.lang = getLang();
-  for (const n of document.querySelectorAll('[data-t]')) n.textContent = t(n.dataset.t);
-  for (const n of document.querySelectorAll('[data-title]')) { n.title = t(n.dataset.title); if (!n.dataset.t) n.setAttribute('aria-label', n.title); }
-  for (const n of document.querySelectorAll('[data-label]')) n.setAttribute('aria-label', t(n.dataset.label));
   if (!document.querySelector('#kinds .edit, #kinds .dragging')) drawTabs(app); // an alert can redraw in the middle
   $('kinds').style.visibility = S.length ? '' : 'hidden';
   $('undo').disabled = !history.canUndo;
@@ -137,6 +135,7 @@ async function send(id, { title, body }, buttons, stay) {
 }
 /** Runs every few seconds, also with the window hidden. */
 async function tick() {
+  base.check().then(refreshBase); // the app stays open for weeks; it asks once a day at most
   const now = new Date(), ring = pending(S, now, settings.hour).sort(model.byDate);
   const alerts = ring.length > MAX
     ? [[ring[0].id, { title: t('alertMany', ring.length), body: ring.map((r) => r.title).join(', ') }, [button('open', t('openApp'))], true]]
@@ -157,7 +156,8 @@ async function changeStart(enabled) {
   try { await native.setAutostart({ enabled }); autostart = enabled; } catch (e) { toast(t('startFailed', problem(e)), true); }
 }
 function openSettings() {
-  $('lang').value = getLang(); $('hour').value = settings.hour; $('autostart').checked = autostart;
+  $('hour').value = settings.hour; $('autostart').checked = autostart;
+  $('common').replaceChildren(base.settingsBody({ onFound: refreshBase }));
   $('options').showModal();
 }
 async function exportCopy() {
@@ -177,7 +177,6 @@ setUpDialogs();
 $('add').onclick = () => app.create();
 $('undo').onclick = () => step('undo');
 $('settings').onclick = openSettings;
-$('lang').onchange = (e) => { settings.lang = e.target.value; setLang(settings.lang); save(); render(); };
 $('hour').onchange = (e) => { if (e.target.value) { settings.hour = e.target.value; save(); } };
 $('autostart').onchange = async (e) => { settings.askedStart = true; await changeStart(e.target.checked); e.target.checked = autostart; save(); render(); };
 $('test').onclick = () => send('', { title: t('testTitle'), body: t('testBody') }, [button('ok', t('done')), button('ok', t('remindTomorrow'))], true);
@@ -195,7 +194,10 @@ try { loaded = await store.load(); } catch (e) { unread = e; }
 settings = { ...settings, ...loaded.settings };
 if (!settings.names || typeof settings.names !== 'object') settings.names = {};
 if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(settings.hour)) settings.hour = HOUR;
-setLang(settings.lang ?? systemLang(navigator.language));
+const base = await startBase({ oldLang: settings.lang, onChange: (name) => { if (name === 'lang') { base.localize(); render(); } refreshBase(); } });
+delete settings.lang;
+base.localize();
+const refreshBase = wireBase(base, { update: $('update'), failed: (text) => toast(text, true) });
 S = loaded.list ?? [];
 autostart = await native.getAutostart().catch(() => false) ?? false;
 render();

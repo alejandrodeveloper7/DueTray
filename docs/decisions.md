@@ -53,3 +53,15 @@ Names and order are settings, not data: they are not undone, and a copy added fr
 The app is for a computer used every day, where its own alerts are enough, and staying offline keeps it simple. If it is ever needed, the studied way is
 one-way copying to a calendar of its own in Google Calendar: the phone alerts even with the PC off, and no server is needed. Scope
 `calendar.app.created`. It needs an OAuth client in Google Cloud; until Google verifies the app, a warning is shown and new users are limited to 100.
+
+**D-016 · MIT with the Commons Clause**
+The code can be read, used at work and changed, but the app cannot be sold. The plain MIT License was replaced because it allows
+reselling it. Write "source available", never "open source".
+
+**D-017 · Common base as a copied folder**
+Settings, languages, colors and the notice of new versions are the same in several apps. `src/common/` is copied unchanged and has a
+version number. A package or a submodule was rejected: the apps have no build step, and one repository should be enough to build.
+
+**D-018 · New versions are looked for at every tick**
+The app stays open for weeks, so asking only when it starts would not be enough. The base answers without connecting until a day has passed.
+The notice is a button in the window, not a Windows alert: those are only for what the person asked to remember.

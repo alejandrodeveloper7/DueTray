@@ -1,10 +1,14 @@
 # Progress
 
-_Version: 0.2.0_
+_Version: 0.3.0_
 
 ## State
 The interface is checked in headless Chromium with a fake backend, and the Rust side compiles for Windows.
 Still to be checked by hand on Windows: the buttons of an alert, file dialogs, quitting from the tray.
+
+## Done (v0.3.0)
+- Common base: background and accent colors, notice of new versions, link for bugs and ideas. Language moved to it.
+- MIT with the Commons Clause, forms for issues.
 
 ## Done (v0.2.0)
 - Starting with Windows also works where apps cannot write in the startup list of the registry.

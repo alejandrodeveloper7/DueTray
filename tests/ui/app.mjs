@@ -16,7 +16,7 @@ const url = `http://localhost:${server.address().port}/`;
 export const browser = await chromium.launch();
 export const close = async () => { await browser.close(); server.close(); };
 
-/** Page with an in-memory data folder: files = { name: text }. The clock stands at `now` until `page.at(moment)` moves it. */
+/** Page with an in-memory data folder: files = { name: text }; `__latest` is the tag of the newest release on GitHub. The clock stands at `now` until `page.at(moment)` moves it. */
 export async function app(files = {}, { width = 1040, height = 820, scale = 1, locale = 'en-US', now = '2026-12-29T12:00' } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, locale });
   page.setDefaultTimeout(4000);
@@ -36,13 +36,14 @@ export async function app(files = {}, { width = 1040, height = 820, scale = 1, l
       read_copy: ({ path }) => disk.get(path), write_copy: ({ path, text }) => { disk.set(path, text); },
       notify: (a) => { if (window.__failAlerts) throw 'alerts are off'; window.__alerts.push(a); },
       get_autostart: () => window.__start, set_autostart: ({ enabled }) => { window.__start = enabled; },
-      show_window: note('show'), quit_app: note('quit'), set_tray: (a) => { window.__tray = a; },
+      show_window: note('show'), quit_app: note('quit'), open_url: ({ url }) => { window.__opened = url; }, set_tray: (a) => { window.__tray = a; },
     };
     if (disk.has('__locked')) window.__locked = 'reminders.json';
+    window.fetch = async (url) => { (window.__asked ??= []).push(String(url)); return new Response(JSON.stringify({ tag_name: disk.get('__latest') ?? 'v0.0.1' })); };
     const ask = async () => next.shift() ?? null;
     window.__emit = (event, payload) => on[event]?.({ payload });
     window.__TAURI__ = {
-      core: { invoke: async (c, a) => cmds[c](a) }, dialog: { open: ask, save: ask },
+      core: { invoke: async (c, a) => cmds[c](a) }, app: { getVersion: async () => '0.3.0' }, dialog: { open: ask, save: ask },
       event: { listen: async (event, f) => { on[event] = f; } },
     };
   }, Object.entries(files));

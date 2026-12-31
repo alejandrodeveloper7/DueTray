@@ -1,10 +1,11 @@
 // Every text of the interface, in English and Spanish. Both languages must have the same keys (tests check it).
-export const LANGS = ['en', 'es'];
+import { TEXTS as BASE } from './common/texts.js';
+import { LANGS, textIn } from './common/core.js';
 
 const s = (n) => n === 1 ? '' : 's';
-const TEXTS = {
+export const TEXTS = {
   en: {
-    add: 'New', undo: 'Undo', undoTip: 'Undo (Ctrl+Z). Redo with Ctrl+Y', settings: 'Settings', newTip: 'New reminder (Ctrl+N)', tabs: 'Tabs',
+    add: 'New', undo: 'Undo', undoTip: 'Undo (Ctrl+Z). Redo with Ctrl+Y', newTip: 'New reminder (Ctrl+N)', tabs: 'Tabs',
     tabTip: 'Double-click to rename, drag to move', rename: 'Name of the tab', waiting: (n) => `${n} for today or late`,
     errand: 'Appointments and errands', renewal: 'Renewals', expiry: 'Expiry dates', payment: 'Payments', last: 'Last time done',
     late: 'Overdue', week: 'Next 7 days', month: 'Next 30 days', year: 'Less than a year', more: 'Later',
@@ -26,9 +27,11 @@ const TEXTS = {
     repeats: 'Repeats every (empty = no)', alertAfter: 'Alert after (empty = never)', amount: 'Amount (optional)', firstAlert: 'First alert',
     sameDay: 'The same day', before: (n) => `${n} day${s(n)} before`, autoLabel: 'Charged or renewed by itself. It alerts, and moves to the next date without marking it',
     note: 'Note', d: 'days', m: 'months', y: 'years', unit: 'Unit', currency: 'Currency',
+    'base.keep': (exe) => ['Quit DueTray: right-click its icon next to the clock. Closing the window is not enough.', 'Download the new version and unzip it.', `Put the new ${exe} in the place of the old one.`], // instead of the text of the common base
+    'base.keepData': (folder) => `Your reminders and settings are in the "${folder}" folder, next to the app. Leave it where it is.`,
     save: 'Save', cancel: 'Cancel', remove: 'Delete', close: 'Close', nextTitle: (x) => `Done: ${x}`, nextOn: 'Next date', stop: 'It does not repeat any more',
 
-    language: 'Language', alertHour: 'Time of the alerts', alertHourHint: 'Appointments with a time also alert one hour before.',
+    alertHour: 'Time of the alerts', alertHourHint: 'Appointments with a time also alert one hour before.',
     autostart: 'Start with Windows, in the tray', testAlert: 'Try an alert', saveCopy: 'Save a copy…', addCopy: 'Add from a copy…',
     askStart: 'DueTray can only alert you while it is running. Start it with Windows?', yesStart: 'Start with Windows', notNow: 'Not now',
 
@@ -46,7 +49,7 @@ const TEXTS = {
     openApp: 'Open DueTray', quitApp: 'Quit', trayTip: (late, now) => `DueTray${late ? ` · ${late} overdue` : ''}${now ? ` · ${now} today` : ''}`,
   },
   es: {
-    add: 'Nueva', undo: 'Deshacer', undoTip: 'Deshacer (Ctrl+Z). Rehacer con Ctrl+Y', settings: 'Ajustes', newTip: 'Nueva alarma (Ctrl+N)', tabs: 'Pestañas',
+    add: 'Nueva', undo: 'Deshacer', undoTip: 'Deshacer (Ctrl+Z). Rehacer con Ctrl+Y', newTip: 'Nueva alarma (Ctrl+N)', tabs: 'Pestañas',
     tabTip: 'Doble clic para cambiar el nombre, arrastra para mover', rename: 'Nombre de la pestaña', waiting: (n) => `${n} para hoy o con retraso`,
     errand: 'Citas y recados', renewal: 'Renovaciones', expiry: 'Caducidades', payment: 'Pagos', last: 'Última vez hecho',
     late: 'Atrasado', week: 'Próximos 7 días', month: 'Próximos 30 días', year: 'Menos de un año', more: 'Más adelante',
@@ -68,9 +71,11 @@ const TEXTS = {
     repeats: 'Se repite cada (vacío = no)', alertAfter: 'Avisar pasados (vacío = nunca)', amount: 'Importe (opcional)', firstAlert: 'Primer aviso',
     sameDay: 'El mismo día', before: (n) => `${n} día${s(n)} antes`, autoLabel: 'Se cobra o renueva solo. Avisa y pasa a la siguiente fecha sin tener que marcarlo',
     note: 'Nota', d: 'días', m: 'meses', y: 'años', unit: 'Unidad', currency: 'Moneda',
+    'base.keep': (exe) => ['Sal de DueTray: clic derecho en su icono, junto al reloj. Cerrar la ventana no basta.', 'Descarga la versión nueva y descomprímela.', `Pon el ${exe} nuevo en el lugar del antiguo.`],
+    'base.keepData': (folder) => `Tus alarmas y tus ajustes están en la carpeta "${folder}", junto a la app. Déjala donde está.`,
     save: 'Guardar', cancel: 'Cancelar', remove: 'Borrar', close: 'Cerrar', nextTitle: (x) => `Hecho: ${x}`, nextOn: 'Siguiente fecha', stop: 'Ya no se repite',
 
-    language: 'Idioma', alertHour: 'Hora de los avisos', alertHourHint: 'Las citas con hora avisan también una hora antes.',
+    alertHour: 'Hora de los avisos', alertHourHint: 'Las citas con hora avisan también una hora antes.',
     autostart: 'Arrancar con Windows, junto al reloj', testAlert: 'Probar un aviso', saveCopy: 'Guardar una copia…', addCopy: 'Añadir desde una copia…',
     askStart: 'DueTray solo puede avisarte mientras está en marcha. ¿Que arranque con Windows?', yesStart: 'Arrancar con Windows', notNow: 'Ahora no',
 
@@ -90,13 +95,7 @@ const TEXTS = {
 };
 
 let lang = 'en';
-export const setLang = (l) => { lang = LANGS.includes(l) ? l : 'en'; };
 export const getLang = () => lang;
-export const systemLang = (code) => /^es\b/i.test(code ?? '') ? 'es' : 'en';
-/** Text of a key in the current language. Keys with arguments are functions. */
-export function t(key, ...args) {
-  const v = TEXTS[lang][key];
-  return typeof v === 'function' ? v(...args) : v;
-}
-export const keysOf = (l) => Object.keys(TEXTS[l]).sort();
-export const kindOf = (l, key) => typeof TEXTS[l][key];
+export const setLang = (l) => { lang = Object.hasOwn(LANGS, l) ? l : 'en'; };
+/** Text in the current language, of the app or of the common base. Keys with arguments are functions. */
+export const t = (key, ...args) => textIn([TEXTS, BASE], lang, key, ...args);

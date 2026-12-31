@@ -4,7 +4,9 @@
 :root {
   color-scheme: dark;
   --bg: #12262b; --bar: #0d1d21; --row: #1b353b; --hover: #26464d; --edge: #355962;
-  --ink: #eef7f6; --dim: #a5bfc1; --soon: #f5d547; --late: #ff8a73; --go: #8fd9d0; --go-ink: #08282b;
+  --ink: #eef7f6; --dim: #a5bfc1; --soon: #f5d547; --late: #ff8a73; --dark: #08282b; /* text on a light color */
+  --accent: #8fd9d0; --on-accent: #08282b;
+  --mut: var(--dim); --line: var(--edge); --panel: var(--row); --field: var(--bg); /* names of the common base */
 }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
@@ -13,17 +15,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { min-height: 38px; padding: 6px 14px; background: none; border: 0; border-radius: 8px; cursor: pointer; }
 button:hover:enabled { background: var(--hover); }
 button:disabled { opacity: .4; cursor: default; }
-:focus-visible { outline: 2px solid var(--go); outline-offset: 1px; }
-.main { background: var(--go); color: var(--go-ink); font-weight: 600; }
-.main:hover:enabled { background: #b3ebe4; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.main { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.main:hover:enabled, .base-main:hover:enabled { background: color-mix(in srgb, var(--accent) 68%, #fff); }
 .danger { margin-right: auto; color: var(--late); }
 
 header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 9px max(16px, 50vw - 540px); background: var(--bar); }
 #kinds { display: flex; flex: 1 1 560px; flex-wrap: wrap; gap: 2px; margin-left: -8px; }
 #kinds button { padding: 6px 10px; color: var(--dim); }
 #kinds button[aria-pressed=true] { background: var(--hover); color: var(--ink); font-weight: 600; }
-#kinds button.dragging { background: var(--go); color: var(--go-ink); cursor: grabbing; }
-#kinds i { display: inline-block; min-width: 20px; margin-left: 7px; padding: 0 6px; background: var(--late); color: var(--go-ink); border-radius: 10px; font-size: 13px; font-style: normal; font-weight: 700; line-height: 20px; }
+#kinds button.dragging { background: var(--accent); color: var(--on-accent); cursor: grabbing; }
+#kinds i { display: inline-block; min-width: 20px; margin-left: 7px; padding: 0 6px; background: var(--late); color: var(--dark); border-radius: 10px; font-size: 13px; font-style: normal; font-weight: 700; line-height: 20px; }
+#update { color: var(--accent); font-weight: 600; }
 #kinds .edit { width: 220px; min-height: 38px; }
 main { flex: 1; overflow-y: auto; scrollbar-gutter: stable both-edges; padding: 0 max(12px, 50vw - 556px) 90px; }
 
@@ -37,7 +40,7 @@ h2.late { color: var(--late); }
 ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .item { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto auto; gap: 4px 16px; align-items: center; padding: 9px 10px; background: var(--row); border-radius: 10px; }
 .item.flash { animation: flash 1.6s; }
-@keyframes flash { 25% { background: var(--hover); box-shadow: 0 0 0 2px var(--go); } }
+@keyframes flash { 25% { background: var(--hover); box-shadow: 0 0 0 2px var(--accent); } }
 .count { line-height: 1.1; text-align: center; }
 .count b { display: block; font-size: 27px; }
 .count b.word { font-size: 21px; }
@@ -50,7 +53,7 @@ ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .money { font-weight: 600; white-space: nowrap; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 .actions button { padding: 6px 10px; color: var(--dim); }
-.actions .ok { color: var(--go); font-weight: 600; }
+.actions .ok { color: var(--accent); font-weight: 600; }
 .none { padding: 40px 0; color: var(--dim); }
 #notice { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; padding: 10px 12px 10px 16px; background: var(--hover); border-radius: 10px; }
 #notice span { flex: 1 1 300px; }
@@ -60,7 +63,7 @@ ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .welcome h1 { margin: 0; font-size: 34px; line-height: 1.1; }
 .welcome > p { margin: 10px 0 22px; color: var(--dim); }
 .welcome button { display: block; width: 100%; margin-bottom: 4px; padding: 12px 16px; background: var(--row); text-align: left; }
-.welcome button b { display: block; color: var(--go); }
+.welcome button b { display: block; color: var(--accent); }
 .welcome button span { color: var(--dim); font-size: 15px; }
 
 /* Dialogs */
@@ -73,17 +76,19 @@ dialog p { margin: 0; color: var(--dim); font-size: 14px; }
 .wide { grid-column: 1 / -1; }
 dialog .check { display: flex; gap: 10px; align-items: center; color: var(--ink); font-size: 15px; }
 input, select, textarea { width: 100%; min-height: 42px; padding: 8px 10px; background: var(--bg); color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; }
-input[type=checkbox] { flex: none; width: 20px; min-height: 20px; accent-color: var(--go); }
+input[type=checkbox] { flex: none; width: 20px; min-height: 20px; accent-color: var(--accent); }
 .bad { border-color: var(--late); }
 textarea { resize: vertical; }
 .pair, .row, .end { display: flex; gap: 6px; }
 .row, .end { flex-wrap: wrap; }
 .row button { background: var(--hover); }
 .end { justify-content: flex-end; margin-top: 4px; }
-#toast { position: fixed; left: 50%; bottom: 20px; z-index: 9; max-width: 86%; transform: translateX(-50%); padding: 10px 18px; background: var(--ink); color: var(--go-ink); border-radius: 9px; font-weight: 500; }
+#common { padding-top: 6px; }
+.base button:not(.base-color), .base-foot button:not(.base-main) { background: var(--hover); }
+#toast { position: fixed; left: 50%; bottom: 20px; z-index: 9; max-width: 86%; transform: translateX(-50%); padding: 10px 18px; background: var(--ink); color: var(--dark); border-radius: 9px; font-weight: 500; }
 #toast.err { background: var(--late); }
 @media (max-width: 760px) {
   .item { grid-template-columns: 76px minmax(0, 1fr) auto; }
   .actions { grid-column: 2 / -1; justify-content: flex-start; margin-left: -10px; }
 }
-@media (prefers-reduced-motion: reduce) { .item.flash { animation: none; outline: 2px solid var(--go); } }
+@media (prefers-reduced-motion: reduce) { .item.flash { animation: none; outline: 2px solid var(--accent); } }

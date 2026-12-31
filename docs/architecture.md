@@ -7,6 +7,7 @@ index.html ─ app.js ──┬─ model.js     reminders, dates, repeats, group
                       ├─ format.js    dates, amounts and alerts as text
                       ├─ i18n.js      texts in English and Spanish
                       ├─ store.js     one file, backups, repair   ← files (io.js, or a fake in tests)
+                      ├─ setup.js     joins common/ (language, colors, new versions) with this app
                       ├─ io.js        Tauri or browser: files, native commands, events
                       └─ ui/  list.js     groups, rows, costs, welcome
                               tabs.js     tabs: open, rename, reorder
@@ -30,7 +31,10 @@ The window only hides. "Quit" in the tray emits "quit"; `app.js` saves and calls
 
 ## Files
 `DueTray_data/` next to the exe, or `%APPDATA%\DueTray` when that folder is not writable:
-`reminders.json` (data and settings), `backups/reminders-YYYY-MM-DD.json`, `reminders-damaged-*.json`, `icon.png` (for the alerts), `webview/`, `instance.lock`.
+`reminders.json` (data and settings), `backups/reminders-YYYY-MM-DD.json`, `reminders-damaged-*.json`, `icon.png` (for the alerts), `webview/` (also language and colors), `instance.lock`.
+
+Network: only `common/base.js` connects, to `api.github.com`, for the number of the last release. The `csp` allows nothing else, and
+`open_url` opens only pages of this repository.
 
 Registry, current user only: `Software\Classes\AppUserModelId\alejandrodeveloper7.DueTray` (name and icon of the alerts) and, if chosen, the value `DueTray` in `Run`.
 Where `Run` cannot be written, `DueTray.lnk` in the Startup folder instead.

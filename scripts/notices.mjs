@@ -43,7 +43,7 @@ const list = crates.map((p) => `- ${p.name} ${p.version} | ${p.license} | https:
 const blocks = [...texts].map(([text, names]) => `${rule}\n${names.join(', ')}\n${rule}\n\n${text}\n`);
 writeFileSync(out, `Third-party software in DueTray.exe
 
-DueTray itself is under the MIT License (LICENSE.txt). It is built with the Rust libraries below, all unmodified.
+DueTray itself is under the MIT License with the Commons Clause (LICENSE.txt), which does not change the licenses below. It is built with the Rust libraries below, all unmodified.
 The source code of each one, including those under the MPL 2.0, is at the link next to it.
 The typeface of the interface is Figtree, under the SIL Open Font License 1.1.
 

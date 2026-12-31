@@ -24,6 +24,7 @@ Keep this in sync with the code, in the same commit.
 | `get_autostart`, `set_autostart` | `() → bool`, `(enabled)` | Starts with `--tray`, hidden. Registry, or a shortcut in the Startup folder |
 | `set_tray` | `(open, quit, tooltip)` | Texts in the language of the app |
 | `show_window`, `quit_app` | | |
+| `open_url` | `(url)` | Opens a page of this repository in the browser; anything else is refused |
 
 Events to JS: `tick` (15 s), `alert { id, action }`, `hidden` (window closed), `quit` (save, then call `quit_app`).
 `DueTray.exe --startup on|off` changes the start with Windows and quits (used by `scripts/smoke.ps1`).
@@ -37,8 +38,10 @@ Helpers: `run_entry`, `set_run_entry`, `startup_link`, `write_link`, `refresh_au
 | `src/history.js` | `createHistory(limit) → {push, undo, redo, canUndo}` |
 | `src/store.js` | `createStore(files, options) → {load, save, flush}`, `serialize`, `deserialize`, `DATA`, `BACKUPS`, `KEEP` |
 | `src/format.js` | `dateText(day, today)`, `money(n, cur)`, `repeatText(r)`, `alertText(r, now) → {title, body}` |
-| `src/i18n.js` | `t(key, …)`, `setLang`, `getLang`, `systemLang`, `LANGS` |
-| `src/io.js` | `files`, `saveCopy`, `openCopy`, `on(event, fn)`, `native`, `IS_TAURI` |
+| `src/i18n.js` | `TEXTS`, `t(key, …)` (also the texts of the base), `setLang`, `getLang` |
+| `src/common/` | Common base of several apps, copied as it is: see its `README.md`. `createBase`, `wireBase`, rules of colors and versions |
+| `src/setup.js` | `startBase({oldLang, onChange}) → base`, `REPO`; `GREYS`, the variables that follow the background |
+| `src/io.js` | `appVersion`, `openUrl`, `files`, `saveCopy`, `openCopy`, `on(event, fn)`, `native`, `IS_TAURI` |
 
 ## UI
 | Module | Exports |
@@ -52,12 +55,13 @@ Patterns:
 - Name of a kind on screen: `app.nameOf(kind)`, never `t(kind)`, because tabs can be renamed. The open tab is `app.tab`; change it with `app.openTab(kind)`.
 - `change(edit, message)` in `app.js` for every edit; `finish(id, date)` to mark as done from anywhere.
 - `#notice` (`drawNotice`) for something that needs an answer; `toast` for the rest.
-- Fixed texts of `index.html`: `data-t="key"`, `data-title="key"` for tooltips, `data-label="key"` for `aria-label`.
+- Fixed texts of `index.html`: `data-t`, `data-t-title` and `data-t-aria-label`, written by `base.localize()`.
+- A text of the base that has to be different here has the same key in `src/i18n.js` (`base.keep`).
 - Dialogs are `<dialog>`; a button with `data-close` closes its own.
-- Colors by meaning: `--late`, `--soon`, `--go`.
+- Colors by meaning: `--late`, `--soon`. `--accent` / `--on-accent` for actions and focus. A new grey is a variable of `:root` and one more name in `GREYS`.
 
 ## Scripts and tests
 - `scripts/dev-server.mjs` (`npm run dev`), `scripts/icon.mjs` (icons from `icon.svg`), `scripts/notices.mjs` (licenses for the zip), `scripts/smoke.ps1` (real exe on Windows).
-- `tests/*.test.mjs`: model, alerts, store, texts and history.
+- `tests/*.test.mjs`: model, alerts, store, texts and history, and the common base with the greys of the app.
 - `tests/ui/app.mjs`: the app in Chromium with files in memory and its own clock: `at(moment)`, `alerts()`, `event(name, payload)`, `tab(name)`, `tabs()`, `row(title)` and `act(title, button)` in the open tab, `seen(name)`, `saved()`.
   `sample.mjs` = invented reminders, `run.mjs` = scenarios, `images.mjs` = README images.
