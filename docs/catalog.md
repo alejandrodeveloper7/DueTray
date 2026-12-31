@@ -56,6 +56,8 @@ Patterns:
 - `change(edit, message)` in `app.js` for every edit; `finish(id, date)` to mark as done from anywhere.
 - `#notice` (`drawNotice`) for something that needs an answer; `toast` for the rest.
 - Fixed texts of `index.html`: `data-t`, `data-t-title` and `data-t-aria-label`, written by `base.localize()`.
+- Buttons with only an icon in the top bar: class `square`, with `data-t-title` and `data-t-aria-label`. Settings is the last one, and the notice
+  of a new version goes after it, as in the sibling apps.
 - A text of the base that has to be different here has the same key in `src/i18n.js` (`base.keep`).
 - Dialogs are `<dialog>`; a button with `data-close` closes its own.
 - Colors by meaning: `--late`, `--soon`. `--accent` / `--on-accent` for actions and focus. A new grey is a variable of `:root` and one more name in `GREYS`.

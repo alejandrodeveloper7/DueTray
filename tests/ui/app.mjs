@@ -43,7 +43,7 @@ export async function app(files = {}, { width = 1040, height = 820, scale = 1, l
     const ask = async () => next.shift() ?? null;
     window.__emit = (event, payload) => on[event]?.({ payload });
     window.__TAURI__ = {
-      core: { invoke: async (c, a) => cmds[c](a) }, app: { getVersion: async () => '0.3.0' }, dialog: { open: ask, save: ask },
+      core: { invoke: async (c, a) => cmds[c](a) }, app: { getVersion: async () => '0.3.1' }, dialog: { open: ask, save: ask },
       event: { listen: async (event, f) => { on[event] = f; } },
     };
   }, Object.entries(files));

@@ -15,6 +15,10 @@ Writing in `Run` was taken for granted for the current user, and some computers 
 `Set-Acl` opens the registry key for writing, which the denied rule also blocks, and its error hid the real result. `smoke.ps1` keeps
 the key open with only the right to change permissions.
 
+**M-005 · Settings was a button with text**
+The common base gives the contents, not the button, and it was drawn differently from the sibling apps. Before adding something shared, look at
+how the others show it: same icon, same place.
+
 ## Inherited from the sibling apps (same stack)
 - Build with MSVC on CI so `WebView2Loader.dll` is linked statically.
 - FileDescription is only set by the rcedit step in CI; tauri-build ignores it.

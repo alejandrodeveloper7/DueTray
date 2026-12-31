@@ -1,10 +1,13 @@
 # Progress
 
-_Version: 0.3.0_
+_Version: 0.3.1_
 
 ## State
 The interface is checked in headless Chromium with a fake backend, and the Rust side compiles for Windows.
 Still to be checked by hand on Windows: the buttons of an alert, file dialogs, quitting from the tray.
+
+## Done (v0.3.1)
+- Top bar as in the sibling apps: undo and settings are square buttons with an icon, settings on the right, and the new version next to it.
 
 ## Done (v0.3.0)
 - Common base: background and accent colors, notice of new versions, link for bugs and ideas. Language moved to it.
